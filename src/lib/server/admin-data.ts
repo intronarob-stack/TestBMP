@@ -233,3 +233,107 @@ export async function getParticipantDetail(participantId: string, testCode?: str
   ]);
   return { row, questions: mergeAnswers(key, answers), events: (events ?? []) as EventRow[] };
 }
+
+/* ------------------------- Statistiche per domanda ------------------------- */
+
+export interface TestVersionSummary {
+  id: string;
+  versionNumber: number;
+  status: "draft" | "published" | "archived";
+}
+
+export interface TestSummary {
+  code: TestCode;
+  title: string;
+  versions: TestVersionSummary[];
+}
+
+/** Elenco dei test con tutte le loro versioni (per i selettori della pagina statistiche). */
+export async function listTestsWithVersions(): Promise<TestSummary[]> {
+  const { data } = await db()
+    .from("tests")
+    .select("code, title, test_versions(id, version_number, status)")
+    .order("code");
+  return (data ?? []).map((t) => ({
+    code: t.code as TestCode,
+    title: t.title as string,
+    versions: ((t.test_versions as { id: string; version_number: number; status: string }[]) ?? [])
+      .sort((a, b) => b.version_number - a.version_number)
+      .map((v) => ({ id: v.id, versionNumber: v.version_number, status: v.status as TestVersionSummary["status"] })),
+  }));
+}
+
+export interface QuestionStatOption {
+  id: string;
+  label: string;
+  text: string;
+  isCorrect: boolean;
+  count: number;
+}
+
+export interface QuestionStat {
+  questionId: string;
+  position: number;
+  section: string | null;
+  text: string;
+  correct: number;
+  wrong: number;
+  blank: number;
+  options: QuestionStatOption[];
+}
+
+/**
+ * Per ogni domanda di una versione: quante risposte corrette/errate/non date,
+ * calcolate sui soli tentativi completati, e quante volte è stata scelta
+ * ciascuna opzione (utile per individuare domande ambigue).
+ */
+export async function getQuestionStats(versionId: string): Promise<QuestionStat[]> {
+  const key = await getVersionKey(versionId);
+
+  const { data: completedAttempts } = await db()
+    .from("attempts")
+    .select("id")
+    .eq("test_version_id", versionId)
+    .eq("status", "completed");
+  const attemptIds = (completedAttempts ?? []).map((a) => a.id as string);
+
+  const countsByQuestion = new Map<string, Map<string, number>>();
+  if (attemptIds.length > 0) {
+    const { data: answers } = await db()
+      .from("attempt_answers")
+      .select("question_id, selected_option_id")
+      .in("attempt_id", attemptIds)
+      .not("selected_option_id", "is", null);
+    for (const a of answers ?? []) {
+      const qid = a.question_id as string;
+      const oid = a.selected_option_id as string;
+      const m = countsByQuestion.get(qid) ?? new Map<string, number>();
+      m.set(oid, (m.get(oid) ?? 0) + 1);
+      countsByQuestion.set(qid, m);
+    }
+  }
+
+  const totalCompleted = attemptIds.length;
+  return key.questions.map((q) => {
+    const optionCounts = countsByQuestion.get(q.questionId) ?? new Map<string, number>();
+    const options = q.options.map((o) => ({
+      id: o.id,
+      label: o.label,
+      text: o.text,
+      isCorrect: o.id === q.correctOptionId,
+      count: optionCounts.get(o.id) ?? 0,
+    }));
+    const correct = options.find((o) => o.isCorrect)?.count ?? 0;
+    const answered = options.reduce((sum, o) => sum + o.count, 0);
+    return {
+      questionId: q.questionId,
+      position: q.position,
+      section: q.section,
+      text: q.text,
+      correct,
+      wrong: answered - correct,
+      blank: Math.max(0, totalCompleted - answered),
+      options,
+    };
+  });
+}

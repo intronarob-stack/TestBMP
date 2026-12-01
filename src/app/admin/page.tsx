@@ -38,9 +38,14 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
             <h1 className="text-4xl font-bold">Risultati</h1>
             <p className="mt-1 text-neutral-600">Monitoraggio dei test di onboarding</p>
           </div>
-          <a href="/api/admin/export" className="btn-primary">
-            ⬇ Scarica xlsx
-          </a>
+          <div className="flex gap-3">
+            <Link href="/admin/questions" className="btn-outline">
+              📊 Statistiche domande
+            </Link>
+            <a href="/api/admin/export" className="btn-primary">
+              ⬇ Scarica xlsx
+            </a>
+          </div>
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">

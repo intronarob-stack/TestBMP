@@ -1,0 +1,101 @@
+export type Role = "functional" | "technical";
+/** Test effettivamente assegnabile a un tentativo: il ruolo del partecipante, oppure "angular"
+ *  per chi accede dal link dedicato /angular (indipendente dal ruolo). */
+export type TestCode = "functional" | "technical" | "angular";
+export type AttemptStatus = "not_started" | "in_progress" | "completed";
+
+export const ROLE_LABEL: Record<Role, string> = {
+  functional: "Funzionale",
+  technical: "Tecnico",
+};
+
+export const TEST_LABEL: Record<TestCode, string> = {
+  functional: "Funzionale",
+  technical: "Tecnico",
+  angular: "Angular",
+};
+
+export const STATUS_LABEL: Record<AttemptStatus, string> = {
+  not_started: "Non iniziato",
+  in_progress: "In corso",
+  completed: "Completato",
+};
+
+export interface Participant {
+  id: string;
+  email: string;
+  full_name: string;
+  role: Role;
+  active: boolean;
+  /** Test della sessione corrente: = role, salvo login dal link /angular. */
+  testCode: TestCode;
+}
+
+export interface TestVersion {
+  id: string;
+  test_id: string;
+  version_number: number;
+  status: "draft" | "published" | "archived";
+  title: string;
+  duration_minutes: number;
+  points_correct: number;
+  penalty_wrong: number;
+}
+
+export interface Attempt {
+  id: string;
+  participant_id: string;
+  test_code: TestCode;
+  test_version_id: string;
+  status: "in_progress" | "completed";
+  question_order: string[];
+  started_at: string;
+  expires_at: string;
+  completed_at: string | null;
+  finalized_by: "participant" | "timeout" | null;
+  correct_count: number | null;
+  wrong_count: number | null;
+  blank_count: number | null;
+  penalty: number | null;
+  total_score: number | null;
+  flagged: boolean;
+}
+
+/* ---- Payload delle API partecipante (mai con dati di correttezza) ---- */
+
+export interface TestInfo {
+  title: string;
+  totalQuestions: number;
+  durationMinutes: number;
+  pointsCorrect: number;
+  penaltyWrong: number;
+}
+
+export type AttemptStateResponse =
+  | { status: "not_started"; name: string; test: TestInfo }
+  | {
+      status: "in_progress";
+      name: string;
+      test: TestInfo;
+      expiresAt: string;
+      serverNow: string;
+      answered: boolean[];
+    }
+  | {
+      status: "completed";
+      name: string;
+      test: Pick<TestInfo, "title">;
+      totalScore: number;
+      finalizedBy: "participant" | "timeout" | null;
+    };
+
+export interface QuestionResponse {
+  index: number;
+  total: number;
+  questionId: string;
+  section: string | null;
+  text: string;
+  options: { id: string; text: string }[];
+  selectedOptionId: string | null;
+  note: string;
+}

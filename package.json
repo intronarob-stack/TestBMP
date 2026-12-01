@@ -6,12 +6,20 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "import:test": "node --env-file=.env.local --import tsx scripts/import-test.ts",
+    "import:all": "npm run import:test -- functional ../functional_onboarding_test.md ../functional_onboarding_answer_key.md --publish && npm run import:test -- technical ../technical_onboarding_test.md ../technical_onboarding_answer_key.md --publish && npm run import:test -- angular ../angular_frontend_question_set.md ../angular_frontend_answer_key.md --publish",
+    "publish:test": "node --env-file=.env.local --import tsx scripts/publish-test.ts",
+    "seed": "node --env-file=.env.local --import tsx scripts/seed.ts"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "exceljs": "^4.4.0",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
@@ -21,6 +29,10 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20.6"
   }
 }

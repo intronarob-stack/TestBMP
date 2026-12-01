@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+!.env.example
+
+# dati reali di partecipanti/admin (si committano solo gli esempi)
+/data/*.csv
+!/data/*.example.csv

@@ -6,22 +6,21 @@ import { getQuestionStats, listTestsWithVersions } from "@/lib/server/admin-data
 import { getAdmin } from "@/lib/server/session";
 import { TEST_LABEL } from "@/lib/types";
 
-const STATUS_NOTE = { draft: "bozza", published: "pubblicata", archived: "archiviata" } as const;
-
 export default async function QuestionStatsPage({ searchParams }: PageProps<"/admin/questions">) {
   const admin = await getAdmin();
   if (!admin) redirect("/");
 
   const tests = await listTestsWithVersions();
-  const allVersions = tests.flatMap((t) => t.versions.map((v) => ({ ...v, testCode: t.code })));
+  // Solo la versione pubblicata di ciascun test: è l'unica rilevante per chi guarda le statistiche.
+  const published = tests.flatMap((t) => {
+    const v = t.versions.find((v) => v.status === "published");
+    return v ? [{ testCode: t.code, id: v.id }] : [];
+  });
 
   const sp = await searchParams;
   const requested = typeof sp.version === "string" ? sp.version : undefined;
-  const fallback = tests.find((t) => t.versions.some((v) => v.status === "published"))?.versions.find(
-    (v) => v.status === "published",
-  );
-  const versionId = requested ?? fallback?.id;
-  const currentVersion = allVersions.find((v) => v.id === versionId);
+  const versionId = requested ?? published[0]?.id;
+  const currentVersion = published.find((v) => v.id === versionId);
 
   const stats = versionId ? await getQuestionStats(versionId) : [];
   const totalCompleted = stats[0] ? stats[0].correct + stats[0].wrong + stats[0].blank : 0;
@@ -44,16 +43,12 @@ export default async function QuestionStatsPage({ searchParams }: PageProps<"/ad
 
         <form className="card mt-6 flex flex-wrap items-end gap-4 p-5" method="get">
           <div className="min-w-72">
-            <label className="label-caps text-neutral-600" htmlFor="version">Test e versione</label>
+            <label className="label-caps text-neutral-600" htmlFor="version">Test</label>
             <select id="version" name="version" defaultValue={versionId} className="input mt-1">
-              {tests.map((t) => (
-                <optgroup key={t.code} label={TEST_LABEL[t.code]}>
-                  {t.versions.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      v{v.versionNumber} ({STATUS_NOTE[v.status]})
-                    </option>
-                  ))}
-                </optgroup>
+              {published.map((v) => (
+                <option key={v.id} value={v.id}>
+                  Test {TEST_LABEL[v.testCode]}
+                </option>
               ))}
             </select>
           </div>
@@ -64,15 +59,14 @@ export default async function QuestionStatsPage({ searchParams }: PageProps<"/ad
 
         {currentVersion && totalCompleted === 0 && (
           <p className="mt-6 text-neutral-500">
-            Nessun tentativo completato per {TEST_LABEL[currentVersion.testCode]} v{currentVersion.versionNumber} finora.
+            Nessun tentativo completato per Test {TEST_LABEL[currentVersion.testCode]} finora.
           </p>
         )}
 
         {currentVersion && totalCompleted > 0 && (
           <>
             <p className="mt-6 text-sm text-neutral-500">
-              Calcolate su <b>{totalCompleted}</b> tentativi completati di {TEST_LABEL[currentVersion.testCode]} v
-              {currentVersion.versionNumber}.
+              Calcolate su <b>{totalCompleted}</b> tentativi completati di Test {TEST_LABEL[currentVersion.testCode]}.
             </p>
             <div className="mt-4 space-y-3">
               {sorted.map((q) => {

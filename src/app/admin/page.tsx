@@ -89,13 +89,13 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                 <th className="px-4 py-3">Partecipante</th>
                 <th className="px-4 py-3">Test</th>
                 <th className="px-4 py-3">Stato</th>
-                <th className="px-4 py-3 text-right">Corrette</th>
-                <th className="px-4 py-3 text-right">Errate</th>
-                <th className="px-4 py-3 text-right">Non date</th>
-                <th className="px-4 py-3 text-right">Penalità</th>
-                <th className="px-4 py-3 text-right">Punteggio</th>
-                <th className="px-4 py-3">Completato il</th>
-                <th className="px-4 py-3">Uscite pagina</th>
+                <th className="px-4 py-3 text-center">Corrette</th>
+                <th className="px-4 py-3 text-center">Errate</th>
+                <th className="px-4 py-3 text-center">Non date</th>
+                <th className="px-4 py-3 text-center">Penalità</th>
+                <th className="px-4 py-3 text-center">Punteggio</th>
+                <th className="px-4 py-3 text-center">Completato il</th>
+                <th className="px-4 py-3 text-center">Uscite pagina</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
@@ -125,13 +125,13 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                     {r.finalizedBy === "timeout" && <div className="mt-1 text-xs text-neutral-500">per scadenza</div>}
                     {r.flagged && <div className="mt-1 text-xs font-semibold text-red-600">⚠ anomalia</div>}
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums">{r.correct ?? "—"}</td>
-                  <td className="px-4 py-3 text-right tabular-nums">{r.wrong ?? "—"}</td>
-                  <td className="px-4 py-3 text-right tabular-nums">{r.blank ?? "—"}</td>
-                  <td className="px-4 py-3 text-right tabular-nums">{r.penalty === null ? "—" : `−${formatScore(r.penalty)}`}</td>
-                  <td className="px-4 py-3 text-right text-base font-bold tabular-nums">{formatScore(r.totalScore)}</td>
-                  <td className="px-4 py-3">{formatDateTime(r.completedAt)}</td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 text-center tabular-nums">{r.correct ?? "—"}</td>
+                  <td className="px-4 py-3 text-center tabular-nums">{r.wrong ?? "—"}</td>
+                  <td className="px-4 py-3 text-center tabular-nums">{r.blank ?? "—"}</td>
+                  <td className="px-4 py-3 text-center tabular-nums">{r.penalty === null ? "—" : `−${formatScore(r.penalty)}`}</td>
+                  <td className="px-4 py-3 text-center text-base font-bold tabular-nums">{formatScore(r.totalScore)}</td>
+                  <td className="px-4 py-3 text-center">{formatDateTime(r.completedAt)}</td>
+                  <td className="px-4 py-3 text-center">
                     {r.attemptId ? `${r.awayCount} (${formatDuration(r.awaySeconds)})` : "—"}
                   </td>
                   <td className="px-4 py-3 text-right">

@@ -1,4 +1,4 @@
-import type { NextRequest } from "next/server";
+import { after, type NextRequest } from "next/server";
 import { buildQuestion, getAttemptChecked, logEvent, tooManyQuestionViews } from "@/lib/server/attempt";
 import { fail, json } from "@/lib/server/http";
 import { getParticipant } from "@/lib/server/session";
@@ -30,6 +30,8 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/api/attempt/que
   const question = await buildQuestion(attempt, index);
   if (!question) return fail("Domanda non trovata", 404);
 
-  await logEvent(attempt.id, "question_view", question.questionId);
+  // Il log "domanda vista" serve solo alle statistiche admin: non c'è motivo
+  // di far aspettare il partecipante per scriverlo, lo registriamo dopo la risposta.
+  after(() => logEvent(attempt.id, "question_view", question.questionId));
   return json(question);
 }

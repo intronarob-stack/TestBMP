@@ -24,12 +24,12 @@ export function LoginForm({ test }: { test?: "angular" } = {}) {
         body: JSON.stringify(test ? { email, test } : { email }),
       });
       const data = await res.json();
-      if (!res.ok) return setError(data.error ?? "Errore imprevisto");
+      if (!res.ok) return setError(data.error ?? "Unexpected error");
       if (data.kind === "participant") return router.push("/test");
       if (data.kind === "admin") return setStep("password");
-      setError("Email non abilitata al test. Verifica di averla scritta correttamente o contatta l'organizzatore.");
+      setError("Email not enabled for the test. Check that you typed it correctly or contact the organiser.");
     } catch {
-      setError("Connessione non riuscita. Riprova.");
+      setError("Connection failed. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -46,10 +46,10 @@ export function LoginForm({ test }: { test?: "angular" } = {}) {
         body: JSON.stringify({ email, password }),
       });
       const data = await res.json();
-      if (!res.ok) return setError(data.error ?? "Credenziali non valide");
+      if (!res.ok) return setError(data.error ?? "Invalid credentials");
       router.push("/admin");
     } catch {
-      setError("Connessione non riuscita. Riprova.");
+      setError("Connection failed. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -70,14 +70,14 @@ export function LoginForm({ test }: { test?: "angular" } = {}) {
           value={email}
           disabled={step === "password"}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="nome.cognome@azienda.it"
+          placeholder="name.surname@company.com"
         />
       </div>
 
       {step === "password" && (
         <div>
           <label htmlFor="password" className="label-caps text-brand-dark">
-            Password amministratore
+            Administrator password
           </label>
           <input
             id="password"
@@ -96,7 +96,7 @@ export function LoginForm({ test }: { test?: "angular" } = {}) {
 
       <div className="flex items-center gap-3">
         <button type="submit" className="btn-primary flex-1" disabled={busy}>
-          {busy ? "Verifica…" : step === "email" ? "Continua" : "Accedi"}
+          {busy ? "Checking…" : step === "email" ? "Continue" : "Sign in"}
         </button>
         {step === "password" && (
           <button
@@ -108,7 +108,7 @@ export function LoginForm({ test }: { test?: "angular" } = {}) {
               setError(null);
             }}
           >
-            Cambia email
+            Change email
           </button>
         )}
       </div>

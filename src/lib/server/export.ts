@@ -4,7 +4,7 @@ import { db } from "./supabase";
 import { getAnswers, getVersionKey, listParticipants, mergeAnswers, type VersionKey } from "./admin-data";
 import { ROLE_LABEL, STATUS_LABEL, TEST_LABEL } from "@/lib/types";
 
-const OUTCOME_LABEL = { correct: "Corretta", wrong: "Errata", blank: "Non data" } as const;
+const OUTCOME_LABEL = { correct: "Correct", wrong: "Wrong", blank: "Unanswered" } as const;
 
 function styleSheet(sheet: ExcelJS.Worksheet) {
   const header = sheet.getRow(1);
@@ -28,26 +28,26 @@ export async function buildResultsWorkbook(): Promise<Buffer> {
   const { data: tests } = await db().from("tests").select("code, title");
   const testTitle = new Map((tests ?? []).map((t) => [t.code as string, t.title as string]));
 
-  /* ---- Foglio 1: Risultati ---- */
-  const results = wb.addWorksheet("Risultati");
+  /* ---- Sheet 1: Results ---- */
+  const results = wb.addWorksheet("Results");
   results.columns = [
     { header: "Email", key: "email", width: 34 },
-    { header: "Nome", key: "name", width: 26 },
-    { header: "Test assegnato", key: "test", width: 18 },
-    { header: "Versione test", key: "version", width: 12 },
-    { header: "Tipologia", key: "role", width: 12 },
-    { header: "Stato", key: "status", width: 14 },
-    { header: "Risposte corrette", key: "correct", width: 12 },
-    { header: "Risposte errate", key: "wrong", width: 12 },
-    { header: "Risposte non date", key: "blank", width: 12 },
-    { header: "Penalità applicata", key: "penalty", width: 12 },
-    { header: "Punteggio totale", key: "score", width: 12 },
-    { header: "Data inizio", key: "started", width: 18 },
-    { header: "Data completamento", key: "completed", width: 18 },
-    { header: "Chiusura", key: "by", width: 12 },
-    { header: "Uscite dalla pagina", key: "away", width: 12 },
-    { header: "Tempo fuori pagina (s)", key: "awaySec", width: 14 },
-    { header: "Anomalie", key: "flag", width: 10 },
+    { header: "Name", key: "name", width: 26 },
+    { header: "Assigned test", key: "test", width: 18 },
+    { header: "Test version", key: "version", width: 12 },
+    { header: "Type", key: "role", width: 12 },
+    { header: "Status", key: "status", width: 14 },
+    { header: "Correct answers", key: "correct", width: 12 },
+    { header: "Wrong answers", key: "wrong", width: 12 },
+    { header: "Unanswered", key: "blank", width: 12 },
+    { header: "Penalty applied", key: "penalty", width: 12 },
+    { header: "Total score", key: "score", width: 12 },
+    { header: "Start date", key: "started", width: 18 },
+    { header: "Completion date", key: "completed", width: 18 },
+    { header: "Closed by", key: "by", width: 12 },
+    { header: "Page exits", key: "away", width: 12 },
+    { header: "Time away from page (s)", key: "awaySec", width: 14 },
+    { header: "Anomalies", key: "flag", width: 10 },
   ];
   for (const r of rows) {
     results.addRow({
@@ -64,10 +64,10 @@ export async function buildResultsWorkbook(): Promise<Buffer> {
       score: r.totalScore,
       started: toDate(r.startedAt),
       completed: toDate(r.completedAt),
-      by: r.finalizedBy === "timeout" ? "Scadenza" : r.finalizedBy === "participant" ? "Manuale" : null,
+      by: r.finalizedBy === "timeout" ? "Timeout" : r.finalizedBy === "participant" ? "Manual" : null,
       away: r.attemptId ? r.awayCount : null,
       awaySec: r.attemptId ? r.awaySeconds : null,
-      flag: r.flagged ? "Sì" : null,
+      flag: r.flagged ? "Yes" : null,
     });
   }
   results.getColumn("penalty").numFmt = "0.00";
@@ -76,19 +76,19 @@ export async function buildResultsWorkbook(): Promise<Buffer> {
   results.getColumn("completed").numFmt = "dd/mm/yyyy hh:mm";
   styleSheet(results);
 
-  /* ---- Foglio 2: Dettaglio risposte ---- */
-  const detail = wb.addWorksheet("Dettaglio risposte");
+  /* ---- Sheet 2: Answer detail ---- */
+  const detail = wb.addWorksheet("Answer detail");
   detail.columns = [
     { header: "Email", key: "email", width: 34 },
-    { header: "Nome", key: "name", width: 26 },
-    { header: "Tipologia", key: "role", width: 12 },
-    { header: "Versione", key: "version", width: 10 },
-    { header: "N. domanda", key: "n", width: 10 },
-    { header: "Domanda", key: "question", width: 70 },
-    { header: "Risposta data", key: "given", width: 12 },
-    { header: "Risposta corretta", key: "correct", width: 12 },
-    { header: "Esito", key: "outcome", width: 12 },
-    { header: "Nota del partecipante", key: "note", width: 40 },
+    { header: "Name", key: "name", width: 26 },
+    { header: "Type", key: "role", width: 12 },
+    { header: "Version", key: "version", width: 10 },
+    { header: "Q. no.", key: "n", width: 10 },
+    { header: "Question", key: "question", width: 70 },
+    { header: "Answer given", key: "given", width: 12 },
+    { header: "Correct answer", key: "correct", width: 12 },
+    { header: "Outcome", key: "outcome", width: 12 },
+    { header: "Participant's note", key: "note", width: 40 },
   ];
 
   const keyCache = new Map<string, VersionKey>();
@@ -121,7 +121,7 @@ export async function buildResultsWorkbook(): Promise<Buffer> {
   }
   styleSheet(detail);
 
-  /* ---- Fogli chiave: versioni usate + versioni pubblicate ---- */
+  /* ---- Answer key sheets: used versions + published versions ---- */
   const { data: published } = await db().from("test_versions").select("id").eq("status", "published");
   for (const p of published ?? []) {
     if (!keyCache.has(p.id)) keyCache.set(p.id, await getVersionKey(p.id));
@@ -143,16 +143,16 @@ export async function buildResultsWorkbook(): Promise<Buffer> {
   );
   for (const key of sortedKeys) {
     const code = codeOf.get(key.versionId) as keyof typeof TEST_LABEL | undefined;
-    const name = `Chiave - ${code ? TEST_LABEL[code] : "Test"} v${key.versionNumber}`.slice(0, 31);
+    const name = `Key - ${code ? TEST_LABEL[code] : "Test"} v${key.versionNumber}`.slice(0, 31);
     const sheet = wb.addWorksheet(name);
     sheet.columns = [
-      { header: "N.", key: "n", width: 6 },
-      { header: "Sezione", key: "section", width: 28 },
-      { header: "Domanda", key: "question", width: 70 },
-      { header: "Risposta corretta", key: "label", width: 10 },
-      { header: "Testo risposta corretta", key: "text", width: 60 },
-      { header: "Spiegazione", key: "explanation", width: 60 },
-      { header: "Riferimento", key: "reference", width: 14 },
+      { header: "No.", key: "n", width: 6 },
+      { header: "Section", key: "section", width: 28 },
+      { header: "Question", key: "question", width: 70 },
+      { header: "Correct answer", key: "label", width: 10 },
+      { header: "Correct answer text", key: "text", width: 60 },
+      { header: "Explanation", key: "explanation", width: 60 },
+      { header: "Reference", key: "reference", width: 14 },
     ];
     for (const q of key.questions) {
       sheet.addRow({

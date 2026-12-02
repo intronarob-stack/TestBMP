@@ -7,19 +7,19 @@ const UUID = /^[0-9a-f-]{36}$/i;
 
 /** Salva/cambia/rimuove la risposta a una domanda. Risponde solo "ok": nessun feedback di correttezza. */
 export async function PUT(req: Request) {
-  if (!sameOrigin(req)) return fail("Richiesta non valida", 403);
+  if (!sameOrigin(req)) return fail("Invalid request", 403);
   const participant = await getParticipant();
-  if (!participant) return fail("Sessione non valida", 401);
+  if (!participant) return fail("Invalid session", 401);
 
   const body = await readJson<{ questionId?: unknown; optionId?: unknown; note?: unknown }>(req);
   const questionId = typeof body?.questionId === "string" && UUID.test(body.questionId) ? body.questionId : null;
   const optionId =
     body?.optionId === null ? null : typeof body?.optionId === "string" && UUID.test(body.optionId) ? body.optionId : undefined;
   const note = typeof body?.note === "string" ? body.note.slice(0, 2000) : "";
-  if (!questionId || optionId === undefined) return fail("Dati non validi", 400);
+  if (!questionId || optionId === undefined) return fail("Invalid data", 400);
 
   const attempt = await getAttemptChecked(participant.id, participant.testCode);
-  if (!attempt || attempt.status !== "in_progress") return fail("Il test è chiuso", 409);
+  if (!attempt || attempt.status !== "in_progress") return fail("The test is closed", 409);
 
   const { data, error } = await db().rpc("save_answer", {
     p_attempt_id: attempt.id,
@@ -27,17 +27,17 @@ export async function PUT(req: Request) {
     p_option_id: optionId,
     p_note: note,
   });
-  if (error) return fail("Salvataggio non riuscito", 500);
+  if (error) return fail("Save failed", 500);
 
   switch (data as string) {
     case "OK":
       return json({ ok: true });
     case "EXPIRED":
       await finalize(attempt.id, "timeout");
-      return fail("Tempo scaduto", 409);
+      return fail("Time's up", 409);
     case "CLOSED":
-      return fail("Il test è chiuso", 409);
+      return fail("The test is closed", 409);
     default:
-      return fail("Dati non validi", 400);
+      return fail("Invalid data", 400);
   }
 }

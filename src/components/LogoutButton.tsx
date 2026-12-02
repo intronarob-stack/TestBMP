@@ -14,7 +14,7 @@ export function LogoutButton() {
         router.refresh();
       }}
     >
-      Esci
+      Log out
     </button>
   );
 }

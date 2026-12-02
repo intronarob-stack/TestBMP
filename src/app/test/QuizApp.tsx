@@ -27,7 +27,7 @@ export function QuizApp() {
     }
     const data = await res.json();
     if (!res.ok) {
-      setFatal(data.error ?? "Errore imprevisto");
+      setFatal(data.error ?? "Unexpected error");
       return null;
     }
     setState(data);
@@ -35,7 +35,7 @@ export function QuizApp() {
   }, [router]);
 
   useEffect(() => {
-    // Caricamento iniziale dello stato dal server.
+    // Initial state load from the server.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadState();
   }, [loadState]);
@@ -45,25 +45,25 @@ export function QuizApp() {
     const res = await fetch("/api/attempt/start", { method: "POST" });
     const data = await res.json();
     setStarting(false);
-    if (!res.ok) return setFatal(data.error ?? "Impossibile avviare il test");
+    if (!res.ok) return setFatal(data.error ?? "Unable to start the test");
     setState(data);
   }
 
   if (fatal) {
     return (
       <CenteredCard>
-        <h1 className="text-2xl font-bold">Attenzione</h1>
+        <h1 className="text-2xl font-bold">Warning</h1>
         <p className="mt-3 text-neutral-700">{fatal}</p>
       </CenteredCard>
     );
   }
-  if (!state) return <CenteredCard><p className="text-neutral-500">Caricamento…</p></CenteredCard>;
+  if (!state) return <CenteredCard><p className="text-neutral-500">Loading…</p></CenteredCard>;
   if (state.status === "not_started") return <Instructions name={state.name} test={state.test} onStart={start} busy={starting} />;
   if (state.status === "completed") return <Completed title={state.test.title} score={state.totalScore} timeout={state.finalizedBy === "timeout"} />;
   return <Quiz initial={state} reload={loadState} />;
 }
 
-/* ============================== Schermate ============================== */
+/* ============================== Screens ============================== */
 
 function CenteredCard({ children }: { children: React.ReactNode }) {
   return (
@@ -77,32 +77,32 @@ function Instructions({ name, test, onStart, busy }: { name: string; test: TestI
   const [confirmed, setConfirmed] = useState(false);
   return (
     <main className="mx-auto max-w-3xl px-6 py-12">
-      <h1 className="text-4xl font-bold">Benvenuto, {name}</h1>
+      <h1 className="text-4xl font-bold">Welcome, {name}</h1>
       <p className="mt-2 text-neutral-600">{test.title}</p>
       <div className="card mt-8 p-8">
-        <p className="label-caps text-brand-dark">Istruzioni</p>
+        <p className="label-caps text-brand-dark">Instructions</p>
         <ul className="mt-4 space-y-3 text-neutral-800">
-          <li>• Il test contiene <b>{test.totalQuestions} domande</b> a risposta singola.</li>
-          <li>• Hai <b>{test.durationMinutes} minuti</b> di tempo dal momento in cui premi «Avvia il test».</li>
+          <li>• The test contains <b>{test.totalQuestions} single-choice questions</b>.</li>
+          <li>• You have <b>{test.durationMinutes} minutes</b> from the moment you press «Start the test».</li>
           <li>
-            • Punteggio: risposta corretta <b>+{formatScore(test.pointsCorrect)}</b>, risposta errata{" "}
-            <b>−{formatScore(test.penaltyWrong)}</b>, risposta non data <b>0</b>. Il totale può essere negativo.
+            • Score: correct answer <b>+{formatScore(test.pointsCorrect)}</b>, wrong answer{" "}
+            <b>−{formatScore(test.penaltyWrong)}</b>, unanswered <b>0</b>. The total can be negative.
           </li>
-          <li>• Ogni risposta viene salvata automaticamente. Puoi cambiarla o toglierla finché non invii il test.</li>
+          <li>• Each answer is saved automatically. You can change or remove it until you submit the test.</li>
           <li>
-            • <b>Il timer non si ferma</b>: se chiudi la pagina o perdi la connessione puoi rientrare con la stessa email e
-            riprendere, ma il tempo continua a scorrere.
+            • <b>The timer doesn&apos;t stop</b>: if you close the page or lose connection you can log back in with the
+            same email and resume, but time keeps running.
           </li>
-          <li>• Allo scadere del tempo il test viene inviato automaticamente con le risposte già date.</li>
-          <li>• Il test può essere svolto <b>una sola volta</b>. Dopo l&apos;invio vedrai solo il tuo punteggio.</li>
-          <li>• L&apos;uscita dalla pagina del test (cambio scheda o finestra) viene registrata.</li>
+          <li>• When time runs out the test is submitted automatically with the answers given so far.</li>
+          <li>• The test can only be taken <b>once</b>. After submitting you will only see your score.</li>
+          <li>• Leaving the test page (switching tab or window) is recorded.</li>
         </ul>
         <label className="mt-6 flex items-center gap-3 text-sm">
           <input type="checkbox" className="h-4 w-4 accent-[#86bc25]" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
-          Ho letto le istruzioni e sono pronto a iniziare.
+          I have read the instructions and I&apos;m ready to start.
         </label>
         <button type="button" className="btn-primary mt-6 w-full py-3 text-base" disabled={!confirmed || busy} onClick={onStart}>
-          {busy ? "Avvio…" : "Avvia il test"}
+          {busy ? "Starting…" : "Start the test"}
         </button>
       </div>
     </main>
@@ -113,15 +113,15 @@ function Completed({ title, score, timeout }: { title: string; score: number; ti
   return (
     <CenteredCard>
       <p className="label-caps text-brand-dark">{title}</p>
-      <h1 className="mt-2 text-3xl font-bold">Test completato</h1>
-      {timeout && <p className="mt-2 text-sm text-neutral-600">Il tempo a disposizione è terminato: il test è stato inviato automaticamente.</p>}
+      <h1 className="mt-2 text-3xl font-bold">Test completed</h1>
+      {timeout && <p className="mt-2 text-sm text-neutral-600">The available time has run out: the test was submitted automatically.</p>}
       <div className="mt-8 rounded-md bg-brand-soft p-8 text-center">
-        <p className="text-sm text-neutral-600">Il tuo punteggio</p>
+        <p className="text-sm text-neutral-600">Your score</p>
         <p className="mt-1 text-6xl font-bold">{formatScore(score)}</p>
       </div>
       <p className="mt-6 text-sm text-neutral-600">
-        Grazie per aver svolto il test. Le risposte corrette saranno condivise dal team al termine della sessione di
-        onboarding.
+        Thank you for taking the test. The correct answers will be shared by the team at the end of the onboarding
+        session.
       </p>
     </CenteredCard>
   );
@@ -147,14 +147,14 @@ function Quiz({ initial, reload }: { initial: InProgress; reload: () => Promise<
   const [confirmOpen, setConfirmOpen] = useState(false);
   const submittingRef = useRef(false);
 
-  /* ---------- Caricamento di una domanda (una per volta) ---------- */
+  /* ---------- Loading a question (one at a time) ---------- */
   const loadQuestion = useCallback(
     async (i: number) => {
       setQError(null);
       setQuestion(null);
       const res = await fetch(`/api/attempt/questions/${i}`, { cache: "no-store" });
       if (res.status === 429) {
-        setQError("Troppe richieste ravvicinate: attendi qualche secondo…");
+        setQError("Too many requests in a row: please wait a few seconds…");
         setTimeout(() => setRetry((r) => r + 1), 4000);
         return;
       }
@@ -173,12 +173,12 @@ function Quiz({ initial, reload }: { initial: InProgress; reload: () => Promise<
   );
 
   useEffect(() => {
-    // Il caricamento della domanda corrente è un effetto voluto al cambio di indice.
+    // Loading the current question is an intentional effect on index change.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadQuestion(index);
   }, [index, retry, loadQuestion]);
 
-  /* ---------- Salvataggio ---------- */
+  /* ---------- Saving ---------- */
   const save = useCallback(
     async (optionId: string | null, noteText: string): Promise<boolean> => {
       if (!question) return false;
@@ -218,7 +218,7 @@ function Quiz({ initial, reload }: { initial: InProgress; reload: () => Promise<
     if (nextView === "quiz" && i !== index) setIndex(i);
   }
 
-  /* ---------- Invio ---------- */
+  /* ---------- Submission ---------- */
   const submit = useCallback(async () => {
     if (submittingRef.current) return;
     submittingRef.current = true;
@@ -227,7 +227,7 @@ function Quiz({ initial, reload }: { initial: InProgress; reload: () => Promise<
       await fetch("/api/attempt/submit", { method: "POST" });
     } finally {
       const s = await reload().catch(() => null);
-      // Se l'invio non è andato a buon fine (es. rete assente) si potrà ritentare.
+      // If submission didn't succeed (e.g. no network), it can be retried.
       if (!s || s.status !== "completed") {
         submittingRef.current = false;
         setConfirmOpen(false);
@@ -235,7 +235,7 @@ function Quiz({ initial, reload }: { initial: InProgress; reload: () => Promise<
     }
   }, [noteDirty, save, selected, note, reload]);
 
-  /* ---------- Timer (riferito all'orologio del server) ---------- */
+  /* ---------- Timer (based on the server clock) ---------- */
   useEffect(() => {
     const tick = () => setRemaining(expiresAt - (Date.now() + offset));
     tick();
@@ -258,7 +258,7 @@ function Quiz({ initial, reload }: { initial: InProgress; reload: () => Promise<
     return () => clearInterval(id);
   }, [reload]);
 
-  /* ---------- Uscite dalla pagina ---------- */
+  /* ---------- Leaving the page ---------- */
   useEffect(() => {
     let away = false;
     const check = () => {
@@ -282,7 +282,7 @@ function Quiz({ initial, reload }: { initial: InProgress; reload: () => Promise<
     };
   }, []);
 
-  /* ---------- Deterrenti copia/stampa ---------- */
+  /* ---------- Copy/print deterrents ---------- */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.ctrlKey || e.metaKey)) return;
@@ -299,7 +299,7 @@ function Quiz({ initial, reload }: { initial: InProgress; reload: () => Promise<
 
   return (
     <>
-      <div className="print-message p-10 text-center">La stampa del test non è consentita.</div>
+      <div className="print-message p-10 text-center">Printing the test is not allowed.</div>
       <div
         className="protected no-print flex min-h-[calc(100vh-3.5rem)]"
         onCopy={block}
@@ -313,22 +313,22 @@ function Quiz({ initial, reload }: { initial: InProgress; reload: () => Promise<
             Quiz
           </SideItem>
           <SideItem active={view === "review"} onClick={() => void goTo(index, "review")} icon="≡">
-            Riepilogo e revisione
+            Summary and review
           </SideItem>
           <div className="mx-4 mt-6 rounded-md bg-brand-soft p-4 text-xs text-neutral-700">
-            <p className="label-caps mb-2 text-brand-dark">Punteggio</p>
-            <p>Corretta: +{formatScore(initial.test.pointsCorrect)}</p>
-            <p>Errata: −{formatScore(initial.test.penaltyWrong)}</p>
-            <p>Non data: 0</p>
-            <p className="mt-2">Le risposte sono salvate automaticamente sul server.</p>
+            <p className="label-caps mb-2 text-brand-dark">Score</p>
+            <p>Correct: +{formatScore(initial.test.pointsCorrect)}</p>
+            <p>Wrong: −{formatScore(initial.test.penaltyWrong)}</p>
+            <p>Unanswered: 0</p>
+            <p className="mt-2">Answers are saved automatically on the server.</p>
           </div>
         </aside>
 
-        {/* Contenuto */}
+        {/* Content */}
         <main className="flex-1 px-6 py-8 lg:px-10">
-          <h1 className="text-4xl font-bold">{view === "quiz" ? "Quiz" : "Riepilogo e revisione"}</h1>
+          <h1 className="text-4xl font-bold">{view === "quiz" ? "Quiz" : "Summary and review"}</h1>
           <p className="mt-1 text-neutral-600">
-            {initial.test.title} · {total} domande a scelta multipla · {initial.test.durationMinutes} minuti
+            {initial.test.title} · {total} multiple-choice questions · {initial.test.durationMinutes} minutes
           </p>
 
           <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_380px]">
@@ -336,13 +336,13 @@ function Quiz({ initial, reload }: { initial: InProgress; reload: () => Promise<
               <section className="card p-8">
                 <div className="flex items-center justify-between">
                   <p className="label-caps text-brand-dark">
-                    Domanda {index} di {total}
+                    Question {index} of {total}
                   </p>
                   <SaveBadge state={saveState} />
                 </div>
 
                 {qError && <p className="mt-6 text-sm text-amber-700">{qError}</p>}
-                {!question && !qError && <p className="mt-6 text-neutral-400">Caricamento domanda…</p>}
+                {!question && !qError && <p className="mt-6 text-neutral-400">Loading question…</p>}
 
                 {question && (
                   <>
@@ -381,18 +381,18 @@ function Quiz({ initial, reload }: { initial: InProgress; reload: () => Promise<
                         setSelected(null);
                         void save(null, note);
                       }}>
-                        Rimuovi risposta (conterà come non data)
+                        Remove answer (will count as unanswered)
                       </button>
                     )}
 
                     <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
                       <button type="button" className="btn-outline" disabled={index === 1} onClick={() => void goTo(index - 1)}>
-                        ← Indietro
+                        ← Back
                       </button>
                       <div className="flex gap-3">
                         {!selected && (
                           <button type="button" className="btn-outline" onClick={() => void goTo(index < total ? index + 1 : index, index < total ? "quiz" : "review")}>
-                            Salta
+                            Skip
                           </button>
                         )}
                         <button
@@ -400,7 +400,7 @@ function Quiz({ initial, reload }: { initial: InProgress; reload: () => Promise<
                           className="btn-primary"
                           onClick={() => void goTo(index < total ? index + 1 : index, index < total ? "quiz" : "review")}
                         >
-                          {index < total ? "Salva e continua →" : "Vai al riepilogo →"}
+                          {index < total ? "Save and continue →" : "Go to summary →"}
                         </button>
                       </div>
                     </div>
@@ -409,16 +409,16 @@ function Quiz({ initial, reload }: { initial: InProgress; reload: () => Promise<
               </section>
             ) : (
               <section className="card p-8">
-                <p className="label-caps text-brand-dark">Stato delle risposte</p>
+                <p className="label-caps text-brand-dark">Answer status</p>
                 <p className="mt-4 text-neutral-700">
-                  Hai risposto a <b>{answeredCount}</b> domande su {total}.{" "}
+                  You have answered <b>{answeredCount}</b> out of {total} questions.{" "}
                   {total - answeredCount > 0 && (
                     <>
-                      <b>{total - answeredCount}</b> risultano non date e varranno 0 punti.
+                      <b>{total - answeredCount}</b> are unanswered and will be worth 0 points.
                     </>
                   )}
                 </p>
-                <p className="mt-2 text-sm text-neutral-500">Seleziona un numero per tornare alla domanda.</p>
+                <p className="mt-2 text-sm text-neutral-500">Select a number to go back to that question.</p>
                 <div className="mt-6 grid grid-cols-10 gap-2">
                   {answered.map((a, i) => (
                     <button
@@ -435,32 +435,32 @@ function Quiz({ initial, reload }: { initial: InProgress; reload: () => Promise<
                 </div>
                 <div className="mt-8 flex justify-between gap-3">
                   <button type="button" className="btn-outline" onClick={() => void goTo(index)}>
-                    ← Torna al quiz
+                    ← Back to quiz
                   </button>
                   <button type="button" className="btn-primary" onClick={() => setConfirmOpen(true)}>
-                    Invia definitivamente
+                    Submit final answers
                   </button>
                 </div>
               </section>
             )}
 
-            {/* Colonna destra */}
+            {/* Right column */}
             <div className="space-y-6">
               <TimerCard remainingMs={remaining} />
               <section className="card p-6">
-                <h3 className="text-xl font-bold">Avanzamento</h3>
+                <h3 className="text-xl font-bold">Progress</h3>
                 <div className="mt-4 flex items-center gap-6">
                   <ProgressRing value={total ? answeredCount / total : 0} />
                   <div>
                     <p className="text-5xl font-bold">{total ? Math.round((answeredCount / total) * 100) : 0}%</p>
                     <p className="text-sm text-neutral-600">
-                      {answeredCount} di {total} risposte
+                      {answeredCount} of {total} answers
                     </p>
                   </div>
                 </div>
               </section>
               <section className="card p-6">
-                <h3 className="text-xl font-bold">Navigatore domande</h3>
+                <h3 className="text-xl font-bold">Question navigator</h3>
                 <div className="mt-4 grid grid-cols-10 gap-1.5">
                   {answered.map((a, i) => {
                     const current = view === "quiz" && i + 1 === index;
@@ -483,14 +483,14 @@ function Quiz({ initial, reload }: { initial: InProgress; reload: () => Promise<
                   })}
                 </div>
                 <div className="mt-4 flex gap-4 text-xs text-neutral-600">
-                  <Legend className="bg-ink">Corrente</Legend>
-                  <Legend className="border border-brand bg-brand-soft">Risposta</Legend>
-                  <Legend className="bg-neutral-100">Da fare</Legend>
+                  <Legend className="bg-ink">Current</Legend>
+                  <Legend className="border border-brand bg-brand-soft">Answered</Legend>
+                  <Legend className="bg-neutral-100">Unanswered</Legend>
                 </div>
               </section>
               <section className="card p-6">
                 <button type="button" className="btn-dark w-full py-3" onClick={() => void goTo(index, "review")}>
-                  ≡ Vai al riepilogo finale
+                  ≡ Go to final summary
                 </button>
               </section>
             </div>
@@ -501,16 +501,17 @@ function Quiz({ initial, reload }: { initial: InProgress; reload: () => Promise<
       {confirmOpen && (
         <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-6">
           <div className="card w-full max-w-md p-8">
-            <h2 className="text-xl font-bold">Confermi l&apos;invio definitivo?</h2>
+            <h2 className="text-xl font-bold">Confirm final submission?</h2>
             <p className="mt-3 text-sm text-neutral-700">
-              Hai risposto a {answeredCount} domande su {total}. Dopo l&apos;invio non potrai più modificare le risposte.
+              You have answered {answeredCount} out of {total} questions. After submitting you won&apos;t be able to
+              change your answers anymore.
             </p>
             <div className="mt-6 flex justify-end gap-3">
               <button type="button" className="btn-outline" onClick={() => setConfirmOpen(false)}>
-                Annulla
+                Cancel
               </button>
               <button type="button" className="btn-primary" onClick={() => void submit()}>
-                Sì, invia
+                Yes, submit
               </button>
             </div>
           </div>
@@ -520,7 +521,7 @@ function Quiz({ initial, reload }: { initial: InProgress; reload: () => Promise<
   );
 }
 
-/* ============================ Componenti UI ============================ */
+/* ============================ UI components ============================ */
 
 function SideItem({ active, onClick, icon, children }: { active: boolean; onClick: () => void; icon: string; children: React.ReactNode }) {
   return (
@@ -540,9 +541,9 @@ function SideItem({ active, onClick, icon, children }: { active: boolean; onClic
 function SaveBadge({ state }: { state: SaveState }) {
   if (state === "idle") return null;
   const map = {
-    saving: ["Salvataggio…", "bg-neutral-100 text-neutral-600"],
-    saved: ["Salvata", "bg-brand-soft text-brand-dark"],
-    error: ["Non salvata – riprova", "bg-red-50 text-red-700"],
+    saving: ["Saving…", "bg-neutral-100 text-neutral-600"],
+    saved: ["Saved", "bg-brand-soft text-brand-dark"],
+    error: ["Not saved – try again", "bg-red-50 text-red-700"],
   } as const;
   const [label, cls] = map[state];
   return <span className={`rounded-full px-3 py-1 text-xs font-semibold ${cls}`}>{label}</span>;
@@ -553,10 +554,10 @@ function TimerCard({ remainingMs }: { remainingMs: number }) {
   const color = seconds <= 60 ? "text-red-600" : seconds <= 600 ? "text-amber-600" : "text-ink";
   return (
     <section className="card p-6">
-      <h3 className="text-xl font-bold">Tempo residuo</h3>
+      <h3 className="text-xl font-bold">Time remaining</h3>
       <p className={`mt-2 font-mono text-5xl font-bold tabular-nums ${color}`}>{formatDuration(seconds)}</p>
       {seconds <= 600 && seconds > 0 && (
-        <p className="mt-2 text-xs text-neutral-600">Allo scadere il test verrà inviato automaticamente.</p>
+        <p className="mt-2 text-xs text-neutral-600">When time runs out the test will be submitted automatically.</p>
       )}
     </section>
   );

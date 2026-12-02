@@ -24,14 +24,14 @@ export function ParticipantActions({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    if (!res.ok) setError((await res.json()).error ?? "Errore");
+    if (!res.ok) setError((await res.json()).error ?? "Error");
     router.refresh();
   }
 
   return (
     <div className="mt-4 flex flex-wrap items-center gap-3">
       <button type="button" className="btn-outline" onClick={() => patch({ active: !active })}>
-        {active ? "Disattiva partecipante" : "Riattiva partecipante"}
+        {active ? "Disable participant" : "Re-enable participant"}
       </button>
       {hasAttempt && (
         <button
@@ -40,14 +40,14 @@ export function ParticipantActions({
           onClick={() => {
             if (
               confirm(
-                "Azzerare il tentativo? Risposte e punteggio verranno eliminati e il partecipante potrà rifare il test da capo. L'operazione è registrata e non è reversibile.",
+                "Reset this attempt? Answers and score will be deleted and the participant will be able to retake the test from scratch. This action is logged and cannot be undone.",
               )
             ) {
               void patch({ resetAttempt: true, testCode });
             }
           }}
         >
-          Azzera tentativo
+          Reset attempt
         </button>
       )}
       {error && <p className="text-sm text-red-700">{error}</p>}

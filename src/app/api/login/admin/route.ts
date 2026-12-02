@@ -8,7 +8,7 @@ import { authClient, db } from "@/lib/server/supabase";
  * (verificata da Supabase Auth, che conserva solo l'hash).
  */
 export async function POST(req: Request) {
-  if (!sameOrigin(req)) return fail("Richiesta non valida", 403);
+  if (!sameOrigin(req)) return fail("Invalid request", 403);
 
   const ip = clientIp(req);
   const body = await readJson<{ email?: unknown; password?: unknown }>(req);
@@ -26,12 +26,12 @@ export async function POST(req: Request) {
       onlyFailures: true,
     })
   ) {
-    return fail("Troppi tentativi errati. Riprova tra 15 minuti.", 429);
+    return fail("Too many failed attempts. Try again in 15 minutes.", 429);
   }
 
   const invalid = async () => {
     await recordLogin("admin_password", ip, email, false);
-    return fail("Credenziali non valide", 401);
+    return fail("Invalid credentials", 401);
   };
 
   if (!email || !password) return invalid();

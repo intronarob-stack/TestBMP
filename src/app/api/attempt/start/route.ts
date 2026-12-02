@@ -6,9 +6,9 @@ import { db } from "@/lib/server/supabase";
 
 /** Pulsante "Avvia il test": crea il tentativo (idempotente, vincolo unique a DB). */
 export async function POST(req: Request) {
-  if (!sameOrigin(req)) return fail("Richiesta non valida", 403);
+  if (!sameOrigin(req)) return fail("Invalid request", 403);
   const participant = await getParticipant();
-  if (!participant) return fail("Sessione non valida", 401);
+  if (!participant) return fail("Invalid session", 401);
 
   const { data, error } = await db().rpc("start_attempt", {
     p_participant_id: participant.id,
@@ -18,9 +18,9 @@ export async function POST(req: Request) {
   });
   if (error) {
     if (error.message.includes("NO_PUBLISHED_VERSION")) {
-      return fail("Nessun test disponibile per il tuo profilo. Contatta l'organizzatore.", 409);
+      return fail("No test available for your profile. Contact the organiser.", 409);
     }
-    return fail("Impossibile avviare il test", 500);
+    return fail("Unable to start the test", 500);
   }
 
   await audit("attempt_started", participant.email, { attempt_id: (data as { id: string }).id });

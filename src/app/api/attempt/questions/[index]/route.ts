@@ -10,25 +10,25 @@ import { db } from "@/lib/server/supabase";
  */
 export async function GET(_req: NextRequest, ctx: RouteContext<"/api/attempt/questions/[index]">) {
   const participant = await getParticipant();
-  if (!participant) return fail("Sessione non valida", 401);
+  if (!participant) return fail("Invalid session", 401);
 
   const attempt = await getAttemptChecked(participant.id, participant.testCode);
-  if (!attempt || attempt.status !== "in_progress") return fail("Test non in corso", 403);
+  if (!attempt || attempt.status !== "in_progress") return fail("Test not in progress", 403);
 
   const { index: raw } = await ctx.params;
   const index = Number.parseInt(raw, 10);
   if (!Number.isInteger(index) || index < 1 || index > attempt.question_order.length) {
-    return fail("Domanda non valida", 404);
+    return fail("Invalid question", 404);
   }
 
   if (await tooManyQuestionViews(attempt.id)) {
     await logEvent(attempt.id, "rate_limited");
     if (!attempt.flagged) await db().from("attempts").update({ flagged: true }).eq("id", attempt.id);
-    return fail("Troppe richieste ravvicinate: attendi qualche secondo.", 429);
+    return fail("Too many requests in a row: please wait a few seconds.", 429);
   }
 
   const question = await buildQuestion(attempt, index);
-  if (!question) return fail("Domanda non trovata", 404);
+  if (!question) return fail("Question not found", 404);
 
   // Il log "domanda vista" serve solo alle statistiche admin: non c'è motivo
   // di far aspettare il partecipante per scriverlo, lo registriamo dopo la risposta.

@@ -3,12 +3,12 @@ import "server-only";
 function required(name: string): string {
   const value = process.env[name];
   if (!value) {
-    throw new Error(`Variabile d'ambiente mancante: ${name}`);
+    throw new Error(`Missing environment variable: ${name}`);
   }
   return value;
 }
 
-/** Letti in modo lazy, così la build non fallisce se mancano. */
+/** Read lazily, so the build doesn't fail if they're missing. */
 export const env = {
   get supabaseUrl() {
     return required("NEXT_PUBLIC_SUPABASE_URL");
@@ -22,7 +22,7 @@ export const env = {
   get sessionSecret() {
     const secret = required("SESSION_SECRET");
     if (secret.length < 32) {
-      throw new Error("SESSION_SECRET deve avere almeno 32 caratteri");
+      throw new Error("SESSION_SECRET must be at least 32 characters");
     }
     return secret;
   },

@@ -5,7 +5,7 @@ import { getAdmin } from "@/lib/server/session";
 
 export async function GET() {
   const admin = await getAdmin();
-  if (!admin) return fail("Non autorizzato", 401);
+  if (!admin) return fail("Not authorized", 401);
 
   const buffer = await buildResultsWorkbook();
   await audit("export_xlsx", admin.email);
@@ -14,7 +14,7 @@ export async function GET() {
   return new Response(new Uint8Array(buffer), {
     headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "Content-Disposition": `attachment; filename="risultati-onboarding-${stamp}.xlsx"`,
+      "Content-Disposition": `attachment; filename="onboarding-results-${stamp}.xlsx"`,
       "Cache-Control": "no-store",
     },
   });

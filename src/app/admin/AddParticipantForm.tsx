@@ -20,9 +20,9 @@ export function AddParticipantForm() {
     });
     const data = await res.json();
     setBusy(false);
-    if (!res.ok) return setMsg({ ok: false, text: data.error ?? "Errore" });
+    if (!res.ok) return setMsg({ ok: false, text: data.error ?? "Error" });
     form.reset();
-    setMsg({ ok: true, text: "Partecipante aggiunto" });
+    setMsg({ ok: true, text: "Participant added" });
     router.refresh();
   }
 
@@ -33,17 +33,17 @@ export function AddParticipantForm() {
         <input id="new-email" name="email" type="email" required className="input mt-1" />
       </div>
       <div className="min-w-60 flex-1">
-        <label className="label-caps text-neutral-600" htmlFor="new-name">Nome e cognome</label>
+        <label className="label-caps text-neutral-600" htmlFor="new-name">Full name</label>
         <input id="new-name" name="fullName" required className="input mt-1" />
       </div>
       <div>
-        <label className="label-caps text-neutral-600" htmlFor="new-role">Tipologia</label>
+        <label className="label-caps text-neutral-600" htmlFor="new-role">Test</label>
         <select id="new-role" name="role" required className="input mt-1" defaultValue="functional">
-          <option value="functional">Funzionale</option>
-          <option value="technical">Tecnico</option>
+          <option value="functional">Functional</option>
+          <option value="technical">Technical</option>
         </select>
       </div>
-      <button type="submit" className="btn-primary" disabled={busy}>Aggiungi</button>
+      <button type="submit" className="btn-primary" disabled={busy}>Add</button>
       {msg && <p className={`w-full text-sm ${msg.ok ? "text-brand-dark" : "text-red-700"}`}>{msg.text}</p>}
     </form>
   );

@@ -5,12 +5,12 @@ import { db } from "@/lib/server/supabase";
 
 /** Registra uscite (blur) e rientri (focus) dalla pagina del test. */
 export async function POST(req: Request) {
-  if (!sameOrigin(req)) return fail("Richiesta non valida", 403);
+  if (!sameOrigin(req)) return fail("Invalid request", 403);
   const participant = await getParticipant();
-  if (!participant) return fail("Sessione non valida", 401);
+  if (!participant) return fail("Invalid session", 401);
 
   const body = await readJson<{ type?: unknown }>(req);
-  if (body?.type !== "blur" && body?.type !== "focus") return fail("Evento non valido", 400);
+  if (body?.type !== "blur" && body?.type !== "focus") return fail("Invalid event", 400);
 
   const attempt = await getAttempt(participant.id, participant.testCode);
   if (!attempt || attempt.status !== "in_progress") return json({ ok: true });

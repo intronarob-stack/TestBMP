@@ -1,24 +1,24 @@
 export type Role = "functional" | "technical";
-/** Test effettivamente assegnabile a un tentativo: il ruolo del partecipante, oppure "angular"
- *  per chi accede dal link dedicato /angular (indipendente dal ruolo). */
+/** Test actually assignable to an attempt: the participant's role, or "angular"
+ *  for those accessing via the dedicated /angular link (independent of role). */
 export type TestCode = "functional" | "technical" | "angular";
 export type AttemptStatus = "not_started" | "in_progress" | "completed";
 
 export const ROLE_LABEL: Record<Role, string> = {
-  functional: "Funzionale",
-  technical: "Tecnico",
+  functional: "Functional",
+  technical: "Technical",
 };
 
 export const TEST_LABEL: Record<TestCode, string> = {
-  functional: "Funzionale",
-  technical: "Tecnico",
+  functional: "Functional",
+  technical: "Technical",
   angular: "Angular",
 };
 
 export const STATUS_LABEL: Record<AttemptStatus, string> = {
-  not_started: "Non iniziato",
-  in_progress: "In corso",
-  completed: "Completato",
+  not_started: "Not started",
+  in_progress: "In progress",
+  completed: "Completed",
 };
 
 export interface Participant {
@@ -27,7 +27,7 @@ export interface Participant {
   full_name: string;
   role: Role;
   active: boolean;
-  /** Test della sessione corrente: = role, salvo login dal link /angular. */
+  /** Test for the current session: = role, unless logged in via the /angular link. */
   testCode: TestCode;
 }
 

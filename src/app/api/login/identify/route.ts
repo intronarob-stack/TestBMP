@@ -12,11 +12,11 @@ import { db } from "@/lib/server/supabase";
  *  - unauthorized → messaggio generico
  */
 export async function POST(req: Request) {
-  if (!sameOrigin(req)) return fail("Richiesta non valida", 403);
+  if (!sameOrigin(req)) return fail("Invalid request", 403);
 
   const ip = clientIp(req);
   if (await isLoginLimited({ kind: "identify", ip, windowMinutes: 10, maxPerIp: 30 })) {
-    return fail("Troppi tentativi. Riprova tra qualche minuto.", 429);
+    return fail("Too many attempts. Try again in a few minutes.", 429);
   }
 
   const body = await readJson<{ email?: unknown; test?: unknown }>(req);

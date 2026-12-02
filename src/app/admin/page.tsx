@@ -35,81 +35,81 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       <main className="mx-auto max-w-[1400px] px-6 py-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-4xl font-bold">Risultati</h1>
-            <p className="mt-1 text-neutral-600">Monitoraggio dei test di onboarding</p>
+            <h1 className="text-4xl font-bold">Results</h1>
+            <p className="mt-1 text-neutral-600">Onboarding test monitoring</p>
           </div>
           <div className="flex gap-3">
             <Link href="/admin/questions" className="btn-outline">
-              📊 Statistiche domande
+              📊 Question statistics
             </Link>
             <a href="/api/admin/export" className="btn-primary">
-              ⬇ Scarica xlsx
+              ⬇ Download xlsx
             </a>
           </div>
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
-          <Stat label="Partecipanti" value={totals.total} />
-          <Stat label="Da iniziare" value={totals.notStarted} />
-          <Stat label="In corso" value={totals.inProgress} />
-          <Stat label="Completati" value={totals.completed} />
+          <Stat label="Participants" value={totals.total} />
+          <Stat label="Not started" value={totals.notStarted} />
+          <Stat label="In progress" value={totals.inProgress} />
+          <Stat label="Completed" value={totals.completed} />
         </div>
 
         <form className="card mt-6 flex flex-wrap items-end gap-4 p-5" method="get">
           <div className="min-w-60 flex-1">
-            <label className="label-caps text-neutral-600" htmlFor="q">Partecipante</label>
-            <input id="q" name="q" defaultValue={filters.q} className="input mt-1" placeholder="Nome o email" />
+            <label className="label-caps text-neutral-600" htmlFor="q">Participant</label>
+            <input id="q" name="q" defaultValue={filters.q} className="input mt-1" placeholder="Name or email" />
           </div>
           <div>
             <label className="label-caps text-neutral-600" htmlFor="test">Test</label>
             <select id="test" name="test" defaultValue={filters.test} className="input mt-1">
-              <option value="">Tutti</option>
-              <option value="functional">Funzionale</option>
-              <option value="technical">Tecnico</option>
+              <option value="">All</option>
+              <option value="functional">Functional</option>
+              <option value="technical">Technical</option>
               <option value="angular">Angular</option>
             </select>
           </div>
           <div>
-            <label className="label-caps text-neutral-600" htmlFor="status">Stato</label>
+            <label className="label-caps text-neutral-600" htmlFor="status">Status</label>
             <select id="status" name="status" defaultValue={filters.status} className="input mt-1">
-              <option value="">Tutti</option>
-              <option value="not_started">Non iniziato</option>
-              <option value="in_progress">In corso</option>
-              <option value="completed">Completato</option>
+              <option value="">All</option>
+              <option value="not_started">Not started</option>
+              <option value="in_progress">In progress</option>
+              <option value="completed">Completed</option>
             </select>
           </div>
-          <button className="btn-dark" type="submit">Filtra</button>
-          <Link href="/admin" className="btn-outline">Azzera</Link>
+          <button className="btn-dark" type="submit">Filter</button>
+          <Link href="/admin" className="btn-outline">Reset</Link>
         </form>
 
         <div className="card mt-6 overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-neutral-50 text-left text-xs text-neutral-600 uppercase">
               <tr>
-                <th className="px-4 py-3">Partecipante</th>
+                <th className="px-4 py-3">Participant</th>
                 <th className="px-4 py-3">Test</th>
-                <th className="px-4 py-3">Stato</th>
-                <th className="px-4 py-3 text-center">Corrette</th>
-                <th className="px-4 py-3 text-center">Errate</th>
-                <th className="px-4 py-3 text-center">Non date</th>
-                <th className="px-4 py-3 text-center">Penalità</th>
-                <th className="px-4 py-3 text-center">Punteggio</th>
-                <th className="px-4 py-3 text-center">Completato il</th>
-                <th className="px-4 py-3 text-center">Uscite pagina</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-center">Correct</th>
+                <th className="px-4 py-3 text-center">Wrong</th>
+                <th className="px-4 py-3 text-center">Unanswered</th>
+                <th className="px-4 py-3 text-center">Penalty</th>
+                <th className="px-4 py-3 text-center">Score</th>
+                <th className="px-4 py-3 text-center">Completed on</th>
+                <th className="px-4 py-3 text-center">Page exits</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
             <tbody>
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={11} className="px-4 py-8 text-center text-neutral-500">Nessun partecipante trovato.</td>
+                  <td colSpan={11} className="px-4 py-8 text-center text-neutral-500">No participants found.</td>
                 </tr>
               )}
               {rows.map((r) => (
                 <tr key={`${r.participantId}-${r.testCode}`} className={`border-t border-neutral-100 ${r.active ? "" : "opacity-50"}`}>
                   <td className="px-4 py-3">
                     <div className="font-medium">{r.fullName}</div>
-                    <div className="text-xs text-neutral-500">{r.email}{!r.active && " · disattivato"}</div>
+                    <div className="text-xs text-neutral-500">{r.email}{!r.active && " · disabled"}</div>
                   </td>
                   <td className="px-4 py-3">
                     {TEST_LABEL[r.testCode]}
@@ -120,10 +120,10 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                       {STATUS_LABEL[r.status]}
                     </span>
                     {r.status === "in_progress" && r.expiresAt && (
-                      <div className="mt-1 text-xs text-neutral-500">scade {formatDateTime(r.expiresAt)}</div>
+                      <div className="mt-1 text-xs text-neutral-500">expires {formatDateTime(r.expiresAt)}</div>
                     )}
-                    {r.finalizedBy === "timeout" && <div className="mt-1 text-xs text-neutral-500">per scadenza</div>}
-                    {r.flagged && <div className="mt-1 text-xs font-semibold text-red-600">⚠ anomalia</div>}
+                    {r.finalizedBy === "timeout" && <div className="mt-1 text-xs text-neutral-500">due to timeout</div>}
+                    {r.flagged && <div className="mt-1 text-xs font-semibold text-red-600">⚠ anomaly</div>}
                   </td>
                   <td className="px-4 py-3 text-center tabular-nums">{r.correct ?? "—"}</td>
                   <td className="px-4 py-3 text-center tabular-nums">{r.wrong ?? "—"}</td>
@@ -136,7 +136,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                   </td>
                   <td className="px-4 py-3 text-right">
                     <Link href={`/admin/participants/${r.participantId}?test=${r.testCode}`} className="font-semibold text-brand-dark hover:underline">
-                      Dettaglio →
+                      Details →
                     </Link>
                   </td>
                 </tr>
@@ -146,7 +146,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         </div>
 
         <div className="card mt-8 p-6">
-          <h2 className="text-xl font-bold">Aggiungi partecipante</h2>
+          <h2 className="text-xl font-bold">Add participant</h2>
           <AddParticipantForm />
         </div>
       </main>

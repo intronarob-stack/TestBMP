@@ -27,6 +27,8 @@ export interface Participant {
   full_name: string;
   role: Role;
   active: boolean;
+  /** Accommodation: overrides the test's standard duration for this person only. */
+  duration_override_minutes: number | null;
   /** Test for the current session: = role, unless logged in via the /angular link. */
   testCode: TestCode;
 }

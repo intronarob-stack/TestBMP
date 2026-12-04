@@ -73,7 +73,7 @@ export async function getParticipant(): Promise<Participant | null> {
   if (!token || token.k !== "p") return null;
   const { data } = await db()
     .from("participants")
-    .select("id, email, full_name, role, active")
+    .select("id, email, full_name, role, active, duration_override_minutes")
     .eq("id", token.sub)
     .eq("active", true)
     .maybeSingle();

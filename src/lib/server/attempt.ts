@@ -84,11 +84,11 @@ export async function getAttemptChecked(participantId: string, testCode: string)
   return attempt;
 }
 
-function testInfo(version: TestVersion, totalQuestions: number): TestInfo {
+function testInfo(version: TestVersion, totalQuestions: number, durationOverrideMinutes?: number | null): TestInfo {
   return {
     title: version.title,
     totalQuestions,
-    durationMinutes: version.duration_minutes,
+    durationMinutes: durationOverrideMinutes ?? version.duration_minutes,
     pointsCorrect: Number(version.points_correct),
     penaltyWrong: Number(version.penalty_wrong),
   };
@@ -108,7 +108,7 @@ export async function buildAttemptState(participant: Participant): Promise<Attem
     return {
       status: "not_started",
       name: participant.full_name,
-      test: testInfo(version, await countQuestions(version.id)),
+      test: testInfo(version, await countQuestions(version.id), participant.duration_override_minutes),
     };
   }
 
@@ -135,7 +135,7 @@ export async function buildAttemptState(participant: Participant): Promise<Attem
   return {
     status: "in_progress",
     name: participant.full_name,
-    test: testInfo(version, attempt.question_order.length),
+    test: testInfo(version, attempt.question_order.length, participant.duration_override_minutes),
     expiresAt: attempt.expires_at,
     serverNow: new Date().toISOString(),
     answered: attempt.question_order.map((id) => answeredSet.has(id)),
